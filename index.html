@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Split Tracker — a premium, offline-first group expense & bill-splitting app. Split bills, simplify debts, settle up." />
+  <meta name="theme-color" content="#0a0c14" />
+  <title>Split Tracker — Group Expenses, Settled Smart</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c86ff'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%230a0c14' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient glow backdrop (echoes the reference's vault lighting) -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <!-- ===================== TOP NAV ===================== -->
+  <header class="nav">
+    <div class="nav-left">
+      <div class="brand" title="Split Tracker">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M9 11h14M9 16h14M9 21h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+        </span>
+        <span class="brand-name">Split<span class="brand-accent">Tracker</span></span>
+      </div>
+
+      <button class="group-switcher" id="groupSwitcher" aria-haspopup="listbox" aria-expanded="false">
+        <span class="group-emoji" id="groupEmoji">🏝️</span>
+        <span class="group-name" id="groupName">Goa Trip</span>
+        <svg class="chev" viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="group-menu" id="groupMenu" role="listbox" hidden></div>
+    </div>
+
+    <nav class="nav-right">
+      <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle light / dark">
+        <svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="currentColor"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></g></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" title="More" aria-label="More options">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
+      </button>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button data-action="members">👥 Manage members</button>
+        <button data-action="new-group">➕ New group</button>
+        <button data-action="rename-group">✏️ Rename group</button>
+        <button data-action="sample">✨ Load sample trip</button>
+        <button data-action="share">🔗 Copy share link</button>
+        <button data-action="summary">💬 Copy WhatsApp summary</button>
+        <button data-action="csv">📄 Copy CSV</button>
+        <button data-action="export">⬇️ Export JSON</button>
+        <button data-action="import">⬆️ Import JSON</button>
+        <button data-action="delete-group" class="danger">🗑️ Delete group</button>
+        <button data-action="reset" class="danger">♻️ Reset everything</button>
+      </div>
+      <button class="btn btn-primary add-expense-btn" id="addExpenseBtn">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>Add expense</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="wrap">
+    <!-- Hero / headline balance -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="hero-eyebrow" id="heroEyebrow">Your balance in this group</p>
+        <h1 class="hero-balance" id="heroBalance">₹0</h1>
+        <p class="hero-sub" id="heroSub">You're all settled up.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-light" id="heroSettleBtn">Settle up</button>
+        <button class="btn btn-ghost" id="heroAddBtn">Add expense</button>
+      </div>
+    </section>
+
+    <!-- Summary cards -->
+    <section class="cards" id="summaryCards">
+      <div class="card stat">
+        <span class="stat-label">Total group spend</span>
+        <span class="stat-value" id="statSpend">₹0</span>
+        <span class="stat-meta" id="statSpendMeta">0 expenses</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">You are owed</span>
+        <span class="stat-value pos" id="statOwed">₹0</span>
+        <span class="stat-meta" id="statOwedMeta">from others</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">You owe</span>
+        <span class="stat-value neg" id="statOwe">₹0</span>
+        <span class="stat-meta" id="statOweMeta">to others</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Members</span>
+        <span class="stat-value" id="statMembers">0</span>
+        <span class="stat-meta" id="statMembersMeta">in this group</span>
+      </div>
+    </section>
+
+    <!-- Two-column grid -->
+    <section class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="col col-left">
+        <!-- Settle up -->
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>Settle up</h2>
+            <span class="panel-tag" id="settleTag">0 transfers</span>
+          </div>
+          <div class="settle-list" id="settleList"></div>
+        </div>
+
+        <!-- Member balances -->
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>Member balances</h2>
+            <button class="link-btn" id="manageMembersLink">Manage</button>
+          </div>
+          <div class="member-list" id="memberList"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col col-right">
+        <!-- Analytics -->
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>Spending by category</h2>
+          </div>
+          <div class="analytics" id="analytics">
+            <div class="donut-wrap"><svg id="donut" viewBox="0 0 120 120" width="150" height="150"></svg>
+              <div class="donut-center"><span class="donut-total" id="donutTotal">₹0</span><span class="donut-cap">total</span></div>
+            </div>
+            <ul class="legend" id="legend"></ul>
+          </div>
+        </div>
+
+        <!-- Activity feed -->
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>Activity</h2>
+            <span class="panel-tag" id="activityTag">0 items</span>
+          </div>
+          <div class="activity-tools">
+            <div class="search">
+              <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.2-3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchInput" placeholder="Search expenses…" />
+            </div>
+            <select id="filterCategory" class="select-sm">
+              <option value="">All categories</option>
+            </select>
+          </div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Offline-first · saved to this browser · <span id="footMeta">no data yet</span></span>
+      <span class="foot-brand">Split Tracker</span>
+    </footer>
+  </main>
+
+  <!-- Floating add button (mobile) -->
+  <button class="fab" id="fab" aria-label="Add expense">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+  </button>
+
+  <!-- ===================== EXPENSE DRAWER ===================== -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="drawer" id="expenseDrawer" hidden aria-modal="true" role="dialog" aria-label="Add or edit expense">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Add expense</h2>
+      <button class="icon-btn" id="drawerClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <form class="drawer-body" id="expenseForm">
+      <input type="hidden" id="expenseId" />
+
+      <label class="field">
+        <span>Description</span>
+        <input type="text" id="fDesc" placeholder="Dinner at the beach shack" required maxlength="80" />
+      </label>
+
+      <div class="field-row">
+        <label class="field amount-field">
+          <span>Amount</span>
+          <div class="amount-input">
+            <select id="fCurrency" class="cur-select" aria-label="Currency"></select>
+            <input type="number" id="fAmount" placeholder="0.00" min="0" step="0.01" required />
+          </div>
+        </label>
+        <label class="field">
+          <span>Date</span>
+          <input type="date" id="fDate" required />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Paid by</span>
+          <select id="fPayer"></select>
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="fCategory"></select>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label-row">Split <em id="splitHint">equally</em></span>
+        <div class="split-modes" id="splitModes">
+          <button type="button" data-mode="equal" class="active">Equally</button>
+          <button type="button" data-mode="exact">Exact</button>
+          <button type="button" data-mode="percent">Percent</button>
+          <button type="button" data-mode="shares">Shares</button>
+        </div>
+      </div>
+
+      <div class="split-editor" id="splitEditor"></div>
+      <div class="split-status" id="splitStatus"></div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-ghost" id="deleteExpenseBtn" hidden>Delete</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" id="cancelExpenseBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveExpenseBtn">Save expense</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ===================== GENERIC MODAL ===================== -->
+  <div class="modal-scrim" id="modalScrim" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modalTitle">Title</h2>
+        <button class="icon-btn" id="modalClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="importFile" accept="application/json,.json" hidden />
+
+  <script src="splitter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
