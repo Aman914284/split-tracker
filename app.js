@@ -608,7 +608,15 @@
     const amount = Number($("#fAmount").value) || 0;
     const res = S.validateSplit(draftSplitMode, amount, draftSplits);
     const el = $("#splitStatus");
-    el.textContent = res.message;
+    let msg = res.message;
+    // Live "₹X / person" preview for an equal split as checkboxes are toggled.
+    if (draftSplitMode === "equal") {
+      const count = activeGroup().members.filter((m) => draftSplits[m.id]).length;
+      if (count > 0 && amount > 0) {
+        msg = `${money(S.round2(amount / count))} / person · split equally between ${count}`;
+      }
+    }
+    el.textContent = msg;
     el.classList.toggle("ok", res.valid);
     el.classList.toggle("bad", !res.valid && draftSplitMode !== "equal");
     $("#saveExpenseBtn").disabled = !res.valid || amount <= 0 || !$("#fDesc").value.trim();
